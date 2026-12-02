@@ -46,7 +46,7 @@
     </div>
   </section>
   <section id="library" aria-labelledby="library-title">
-    <div class="library-head"><h2 id="library-title">最近配音</h2><a href="#shelf" id="all-works">全部作品 <span aria-hidden="true">↗</span></a></div>
+    <div class="library-head"><h2 id="library-title" tabindex="-1">最近配音</h2><a href="#shelf" id="all-works">全部作品 <span aria-hidden="true">↗</span></a></div>
     <div id="works" class="works"></div>
   </section>
 </main>
@@ -58,6 +58,16 @@
   <p id="rec-hint" class="meta" role="status"></p>
   <div id="review" hidden><audio id="staged-player" controls></audio><label for="words">录音里说的话</label><textarea id="words" maxlength="500"></textarea><small>听一遍，把听写有误的字改过来。</small></div>
   <div class="dialog-footer"><button class="text-button" id="cancel">取消</button><button class="primary" id="save-voice" disabled>设为常用声音</button></div>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-preview delete-meta">
+  <h2 id="delete-heading">删除这条配音？</h2>
+  <p id="delete-preview" class="dialog-copy"></p>
+  <p id="delete-meta" class="meta"></p>
+  <p id="delete-error" class="notice error" role="alert" hidden></p>
+  <div class="dialog-footer">
+    <button class="soft" id="cancel-delete" autofocus>取消</button>
+    <button class="primary" id="confirm-delete">确认删除</button>
+  </div>
 </dialog>
 <div id="flash" role="status" hidden></div>
 </body>

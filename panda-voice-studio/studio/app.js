@@ -16,6 +16,7 @@ function icon(key) {
 document.querySelectorAll("[data-icon]").forEach(el => { el.innerHTML = icon(el.dataset.icon); });
 const script = byId("script");
 const dialog = byId("voice-dialog");
+const deleteDialog = byId("delete-dialog");
 const original = byId("voice-player");
 const hint = byId("rec-hint");
 let state = {voice: null, works: [], job: {status: "idle"}};
@@ -84,7 +85,7 @@ try {
 byId("speeds").onchange = () => {
   try { localStorage.setItem("panda-speed", document.querySelector("input[name=speed]:checked").value); } catch {}
 };
-function renderWorks(autoPlay = false) {
+function renderWorks(autoPlay = false, removedId = null) {
   const shelf = location.hash === "#shelf";
   byId("desk").hidden = shelf;
   document.body.classList.toggle("shelf", shelf);
@@ -93,11 +94,16 @@ function renderWorks(autoPlay = false) {
   byId(shelf ? "nav-desk" : "nav-shelf").removeAttribute("aria-current");
   byId(shelf ? "nav-shelf" : "nav-desk").setAttribute("aria-current", "page");
   const list = byId("works");
-  list.replaceChildren();
+  if (removedId) list.querySelector('[data-work-id="' + removedId + '"]')?.remove();
+  else list.replaceChildren();
   const works = shelf ? state.works : state.works.slice(0, 3);
-  if (!works.length) list.append(textElement("p", "empty", ready ? "生成的配音会保存在这里。" : "正在读取作品…"));
-  for (const work of works) {
+  if (!works.length) {
+    list.replaceChildren(textElement("p", "empty", ready ? "生成的配音会保存在这里。" : "正在读取作品…"));
+    return;
+  }
+  for (const work of works.slice(list.children.length)) {
     const row = textElement("article", "work-row", "");
+    row.dataset.workId = work.id;
     const disc = textElement("span", "disc", "");
     disc.setAttribute("aria-hidden", "true");
     const info = document.createElement("div");
@@ -120,7 +126,17 @@ function renderWorks(autoPlay = false) {
     download.title = "保存声音文件";
     download.setAttribute("aria-label", download.title + "，" + title);
     download.innerHTML = icon("download");
-    actions.append(play, download);
+    const remove = textElement("button", "text-button delete-work", "删除");
+    remove.setAttribute("aria-label", "删除配音，" + title);
+    remove.onclick = () => {
+      deleteDialog.dataset.workId = work.id;
+      const excerpt = Array.from(title);
+      byId("delete-preview").textContent = "「" + excerpt.slice(0, 60).join("") + (excerpt.length > 60 ? "…" : "") + "」";
+      byId("delete-meta").textContent = dateText + "　·　" + time(work.seconds);
+      byId("delete-error").hidden = true;
+      deleteDialog.showModal();
+    };
+    actions.append(play, download, remove);
     row.append(disc, info, actions);
     if (selected === work.id) {
       const details = textElement("div", "work-preview", "");
@@ -135,6 +151,37 @@ function renderWorks(autoPlay = false) {
     list.append(row);
   }
 }
+byId("cancel-delete").onclick = () => deleteDialog.close();
+deleteDialog.addEventListener("cancel", event => {
+  if (byId("confirm-delete").disabled) event.preventDefault();
+});
+byId("confirm-delete").onclick = async () => {
+  const id = deleteDialog.dataset.workId;
+  const index = state.works.findIndex(work => work.id === id);
+  const confirmButton = byId("confirm-delete");
+  const cancelButton = byId("cancel-delete");
+  confirmButton.disabled = cancelButton.disabled = true;
+  byId("delete-error").hidden = true;
+  try {
+    await api("/api/works/" + id + "/delete", {method:"POST"});
+    if (selected === id) {
+      document.querySelector(".work-preview audio")?.pause();
+      selected = null;
+    }
+    state.works = state.works.filter(work => work.id !== id);
+    if (state.job.status === "done" && state.job.id === id) setNotice("");
+    deleteDialog.close();
+    renderWorks(false, id);
+    const buttons = document.querySelectorAll(".delete-work");
+    (buttons[Math.min(index, buttons.length - 1)] || byId("library-title")).focus();
+    say("已删除这条配音。");
+  } catch {
+    byId("delete-error").textContent = "未能确认删除结果，请再试一次。";
+    byId("delete-error").hidden = false;
+  } finally {
+    confirmButton.disabled = cancelButton.disabled = false;
+  }
+};
 function refreshVoice() {
   const voice = state.voice;
   byId("voice-meta").textContent = voice ? "本人原声　·　" + voice.seconds.toFixed(1) + " 秒" : "先录一句，或选一段自己的原声。";
@@ -170,10 +217,12 @@ async function watch() {
       state.job = await api("/api/job");
     }
     if (state.job.status === "done") {
-      selected = state.job.id;
+      const completedId = state.job.id;
+      selected = completedId;
       await refresh();
-      setNotice("配音好了，可在下方试听或保存。");
+      setNotice(state.works.some(work => work.id === completedId) ? "配音好了，可在下方试听或保存。" : "");
     } else if (state.job.status === "failed") setNotice(state.job.message, true);
+    else setNotice("");
   } catch { offline(); }
   finally { watching = false; draft(); }
 }

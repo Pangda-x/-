@@ -21,6 +21,8 @@ py -3.12 setup_studio.py
 
 在左边写台词，选语速，点「生成配音」。打开作品架，可以试听，也可以点下载按钮保存声音文件。录音和作品保存在你电脑的「我的配音」文件夹里。
 
+想删一条配音时，在「最近配音」或「作品架」点它旁边的「删除」，核对台词开头后点「确认删除」。
+
 这个个人版沿用了[开口](https://github.com/syydaniel/kaikou)按句配音、整理停顿和处理声音的做法，Windows 配音采用 [ZipVoice](https://k2-fsa.github.io/sherpa/onnx/tts/zipvoice.html)，录音听写采用 [SenseVoice](https://k2-fsa.github.io/sherpa/onnx/sense-voice/pretrained.html)。原项目的工具与说明在下方。
 
 ## 开口 Kaikou

@@ -67,10 +67,10 @@ def generate(task_id, script, speed, voice):
             job.update(message=message)
     try:
         raw, seconds = narrate(script, speed, voice, progress)
-        with closing(db()) as conn, conn:
-            conn.execute("INSERT INTO works VALUES (?,?,?,?,?,?)",
-                         (task_id, script, speed, datetime.now().astimezone().isoformat(), seconds, raw))
         with lock:
+            with closing(db()) as conn, conn:
+                conn.execute("INSERT INTO works VALUES (?,?,?,?,?,?)",
+                             (task_id, script, speed, datetime.now().astimezone().isoformat(), seconds, raw))
             job.update(status="done", message="配音已存入作品架。")
     except Exception as exc:
         logging.exception("配音失败")
@@ -177,6 +177,16 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": "这次操作没完成，请重试。"}, 500)
 
     def post(self):
+        target = re.fullmatch(r"/api/works/([a-f0-9]{32})/delete", self.path)
+        if target:
+            work_id = target[1]
+            with lock:
+                with closing(db()) as conn, conn:
+                    conn.execute("DELETE FROM works WHERE id = ?", (work_id,))
+                if job["status"] == "done" and job.get("id") == work_id:
+                    job.clear()
+                    job["status"] = "idle"
+            return self.send_json({"ok": True})
         if self.path == "/api/prepare":
             if not prepare_lock.acquire(blocking=False):
                 return self.send_json({"error": "正在整理上一段录音，请稍等。"}, 409)
