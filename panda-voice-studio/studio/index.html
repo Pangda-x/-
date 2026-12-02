@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f5ed">
+  <title>胖达配音室</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#desk" aria-label="胖达配音室首页"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>胖达配音室</a>
+    <nav aria-label="主要页面"><a href="#desk" id="nav-desk">配音台</a><a href="#shelf" id="nav-shelf">作品架</a></nav>
+    <span id="connection" class="status"><i></i>连接中</span>
+  </div>
+</header>
+<main>
+  <section id="desk">
+    <div class="page-heading"><h1>配音工作台</h1><span class="heading-rule"></span></div>
+    <div class="workspace">
+      <section class="panel editor">
+        <div class="panel-head"><h2><span data-icon="edit"></span><label for="script">配音稿</label></h2><button id="example" class="text-button">试一段台词</button></div>
+        <div class="paper">
+          <textarea id="script" maxlength="1600" placeholder="把想说的话写在这里……" spellcheck="false"></textarea>
+          <div class="paper-foot"><span id="draft-status"></span><span><b id="count">0</b> / 1600 字</span></div>
+        </div>
+        <div class="controls"><fieldset id="speeds"><legend>语速</legend><div class="seg">
+          <label><input type="radio" name="speed" value="0.9">舒缓</label>
+          <label><input type="radio" name="speed" value="1" checked>自然</label>
+          <label><input type="radio" name="speed" value="1.15">轻快</label>
+        </div></fieldset><button id="generate" class="primary"><span data-icon="wave"></span><span>生成配音</span></button></div>
+        <div id="job-status" class="notice" role="status" hidden></div>
+      </section>
+      <aside class="panel voice">
+        <div class="cover"><img src="/cover.webp" alt="奶油色熊猫耳话筒与橙色耳机"></div>
+        <div class="voice-body">
+          <div class="voice-head"><h2>胖达的声音</h2><span class="chip" id="voice-badge">常用声音</span></div>
+          <div id="voice-meta" class="meta">正在读取原声…</div>
+          <div class="voice-actions"><button id="listen-voice" class="soft"><span data-icon="play"></span>试听原声</button><button id="edit-voice" class="text-button"><span data-icon="replace"></span>更换录音</button></div>
+          <audio id="voice-player" controls preload="none" hidden></audio>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section id="library" aria-labelledby="library-title">
+    <div class="library-head"><h2 id="library-title">最近配音</h2><a href="#shelf" id="all-works">全部作品 <span aria-hidden="true">↗</span></a></div>
+    <div id="works" class="works"></div>
+  </section>
+</main>
+<dialog id="voice-dialog">
+  <div class="dialog-head"><h2>设置常用声音</h2><button class="round" id="close-dialog" aria-label="关闭"><span data-icon="close"></span></button></div>
+  <p class="dialog-copy">选一段只有你说话的录音，或直接录一句。长录音会取开头约十秒。</p>
+  <div class="choose"><button id="upload" class="soft"><span data-icon="upload"></span>选择录音</button><button id="record" class="soft"><span data-icon="mic"></span><span id="rec-label">直接录音</span></button></div>
+  <input type="file" id="file" accept="audio/*,.m4a,.wav,.mp3,.webm,.aac,.flac" hidden>
+  <p id="rec-hint" class="meta" role="status"></p>
+  <div id="review" hidden><audio id="staged-player" controls></audio><label for="words">录音里说的话</label><textarea id="words" maxlength="500"></textarea><small>听一遍，把听写有误的字改过来。</small></div>
+  <div class="dialog-footer"><button class="text-button" id="cancel">取消</button><button class="primary" id="save-voice" disabled>设为常用声音</button></div>
+</dialog>
+<div id="flash" role="status" hidden></div>
+</body>
+</html>
